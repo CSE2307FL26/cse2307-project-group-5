@@ -91,7 +91,6 @@ public class BankAccount {
         if (this.balance > 0 && !this.withdraw(this.balance)) {
             throw new IllegalStateException("Cannot withdraw remaining balance");
         }
-        }
 
         if(this.balance < 0){
             throw new IllegalStateException("Cannot close account with a negative balance.");
