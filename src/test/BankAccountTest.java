@@ -23,6 +23,16 @@ public class BankAccountTest {
         assertEquals(50, testAccount.getBalance(), 0.01);
     }
 
+    @Test 
+    public void testWithdrawal() {
+        BankAccount testAccount = new BankAccount();
+        
+        testAccount.deposit(100);
+        assertTrue(testAccount.withdraw(50));
+
+        assertEquals(50, testAccount.getBalance(), 0.01);
+    }
+
     @Test
     public void testInvalidDeposit() {
         BankAccount testAccount = new BankAccount();
@@ -463,4 +473,82 @@ public class BankAccountTest {
 
         assertThrows(IllegalStateException.class, () -> testAccount.payBackLoan(10));
     }
+
+    @Test 
+    public void testWithdrawalWithOverdraft() {
+        BankAccount testAccount = new BankAccount();
+
+        testAccount.deposit(100);
+        assertTrue(testAccount.withdraw(120));
+
+        assertEquals(-55, testAccount.getBalance(),0.01);
+    }
+
+    @Test 
+    public void testOverdraftFromEmptyAccount(){
+        BankAccount testAccount = new BankAccount();
+
+        testAccount.withdraw(50);
+
+        assertEquals(-85, testAccount.getBalance(), 0.01);
+    }
+
+    @Test
+    public void testMultipleOverdrafts(){
+        BankAccount testAccount = new BankAccount();
+
+        testAccount.deposit(50);
+        testAccount.withdraw(60);
+        testAccount.withdraw(20);
+
+        assertEquals(-100, testAccount.getBalance(), 0.01);
+    }
+
+    @Test
+    public void testDepositAfterOverdraft(){
+        BankAccount testAccount = new BankAccount();
+        
+        testAccount.deposit(100);
+        testAccount.withdraw(120); 
+        testAccount.deposit(100);
+
+        assertEquals(45, testAccount.getBalance(), 0.01);
+    }
+
+    @Test 
+    public void testOverdraftTransactionHistory(){
+        BankAccount testAccount = new BankAccount();
+
+        testAccount.deposit(100);
+        testAccount.withdraw(120); 
+
+        List<String> history = testAccount.getTransactionHistory(); 
+
+        assertEquals(3, history.size()); 
+        assertEquals("Deposit: $100.0", history.get(0));
+        assertEquals("Withdrawal: $120.0", history.get(1));
+        assertEquals("Overdraft Fee: $35.0", history.get(2));
+    }
+
+    @Test 
+    public void testIsOverdraft(){
+        BankAccount testAccount = new BankAccount();
+
+        testAccount.deposit(100);
+
+        assertTrue(testAccount.isOverdraft(120));
+        assertFalse(testAccount.isOverdraft(50));
+        assertFalse(testAccount.isOverdraft(100));
+    }
+
+    @Test 
+    public void testOverdraftExceedsDailyLimit() {
+        BankAccount testAccount = new BankAccount();
+
+        testAccount.deposit(100);
+
+        assertFalse(testAccount.withdraw(1100));
+        assertEquals(100, testAccount.getBalance(), 0.01);
+    }
+
 }

@@ -9,12 +9,10 @@ public class BankAccount {
     private int accountID;
     private ArrayList<String> transactionHistory = new ArrayList<>();
     private boolean isOpen;
-<<<<<<< HEAD
     private double dailyLimit = 1000;
     private double totalWithdrawnToday;
-=======
     private double loanBalance;
->>>>>>> main
+    private static double overdraftFee = 35.0;
 
     public BankAccount() {
         this.balance = 0;
@@ -40,30 +38,27 @@ public class BankAccount {
         return this.balance;
     }
 
-<<<<<<< HEAD
-    public boolean withdraw(double amount){
-        if (!this.isOpen){
-            return false;
-=======
-    public void withdraw(double amount) {
-        if (this.isOpen) {
-            if (amount > 0 && this.balance >= amount) {
-                this.balance -= amount;
-                transactionHistory.add("Withdrawal: $" + amount);
-            }
-        } else {
+    public boolean withdraw(double amount) {
+        if (!this.isOpen) {
             throw new IllegalStateException();
->>>>>>> main
         }
-        if(amount<0 || this.balance <= amount){
+        if (amount <= 0) {
             return false;
         }
-        if (this.totalWithdrawnToday + amount > dailyLimit){
+        if (this.totalWithdrawnToday + amount > dailyLimit) {
             return false;
         }
+
+        boolean overdraft = isOverdraft(amount);
+
         this.balance -= amount;
         this.totalWithdrawnToday += amount;
         transactionHistory.add("Withdrawal: $" + amount);
+        
+        if(overdraft){
+            chargeOverdraftFee();
+        }
+
         return true;
     }
 
@@ -87,7 +82,10 @@ public class BankAccount {
                 throw new IllegalStateException("Cannot close account with unpaid loan");
             }
         }
-        this.withdraw(this.balance);
+        
+        if (this.balance > 0 && !this.withdraw(this.balance)) {
+            throw new IllegalStateException("Cannot withdraw remaining balance");
+        }
         this.isOpen = false;
     }
 
@@ -145,5 +143,18 @@ public class BankAccount {
 
     public double getLoanBalance() {
         return this.loanBalance;
+    }
+
+    public boolean isOverdraft(double amount){
+        return amount > this.balance;
+    }
+
+    private void chargeOverdraftFee(){
+        this.balance -= overdraftFee;
+        transactionHistory.add("Overdraft Fee: $" + overdraftFee);
+    }
+
+    public double getOverdraftFee(){
+        return overdraftFee;
     }
 }
