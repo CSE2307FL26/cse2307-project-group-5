@@ -15,9 +15,12 @@ public class BankAccount {
     private static double overdraftFee = 35.0;
 
     public BankAccount() {
+        this(0);
+    }
+    public BankAccount(int accountID){
         this.balance = 0;
         this.isOpen = true;
-        this.accountID = 0;
+        this.accountID = accountID;
         this.loanBalance = 0;
     }
 
@@ -75,6 +78,10 @@ public class BankAccount {
             throw new IllegalStateException();
         }
 
+        if(this.balance < 0){
+            throw new IllegalStateException("Cannot close account with a negative balance.");
+        }
+
         if (this.loanBalance > 0) {
             if (this.balance >= this.loanBalance) {
                 this.payBackLoan(this.loanBalance);
@@ -86,6 +93,7 @@ public class BankAccount {
         if (this.balance > 0 && !this.withdraw(this.balance)) {
             throw new IllegalStateException("Cannot withdraw remaining balance");
         }
+
         this.isOpen = false;
     }
 
@@ -94,18 +102,27 @@ public class BankAccount {
     }
 
     public void transfer(BankAccount otherAccount, double amount) {
+        if (otherAccount == null){
+            throw new IllegalArgumentException();
+        }
         if (this == otherAccount) {
             throw new IllegalArgumentException();
         }
         if (!this.isOpen || !otherAccount.isOpen) {
             throw new IllegalStateException();
         }
-        if (amount <= 0 || amount > this.balance) {
+        if (!(amount > 0) || amount > this.balance) {
             throw new IllegalArgumentException();
         }
 
         this.balance -= amount;
         otherAccount.balance += amount;
+
+        transactionHistory.add("Transfer to Account " 
+            + otherAccount.getAccountID() + ": $" + amount);
+        
+        otherAccount.transactionHistory.add("Transfer from Account " 
+            + this.getAccountID() + ": $" + amount);
     }
 
     public int getAccountID() {
@@ -157,4 +174,6 @@ public class BankAccount {
     public double getOverdraftFee(){
         return overdraftFee;
     }
+
+    
 }

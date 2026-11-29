@@ -2,12 +2,15 @@ package test;
 
 import main.BankAccount;
 import main.MainMenu;
+import main.Bank;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -549,6 +552,76 @@ public class BankAccountTest {
 
         assertFalse(testAccount.withdraw(1100));
         assertEquals(100, testAccount.getBalance(), 0.01);
+    }
+
+    @Test 
+    public void testUniqueAccountIDs(){
+        Bank bank = new Bank();
+
+        BankAccount firstAccount = bank.createBankAccount();
+        BankAccount secondAccount = bank.createBankAccount();
+        BankAccount thirdAccount = bank.createBankAccount();
+
+        assertEquals(0, firstAccount.getAccountID());
+        assertEquals(1, secondAccount.getAccountID());
+        assertEquals(2, thirdAccount.getAccountID());
+    }
+
+    @Test 
+    public void testFindAccount(){
+        Bank bank = new Bank();
+
+        BankAccount firstAccount = bank.createBankAccount();
+        BankAccount secondAccount = bank.createBankAccount();
+
+        assertSame(firstAccount, bank.findAccount(0));
+        assertSame(secondAccount, bank.findAccount(1));
+    }
+
+    @Test
+    public void testFindNonexistentAccount(){
+        Bank bank = new Bank();
+
+        bank.createBankAccount(); 
+
+        assertNull(bank.findAccount(1));
+    }
+
+    @Test 
+    public void testTransferToCustomerAccount(){
+        Bank bank = new Bank();
+
+        BankAccount startingAccount = bank.createBankAccount();
+        BankAccount targetAccount = bank.createBankAccount();
+
+        startingAccount.deposit(100);
+
+        BankAccount recipientAccount = bank.findAccount(targetAccount.getAccountID());
+        startingAccount.transfer(recipientAccount, 40);
+
+        assertEquals(60, startingAccount.getBalance(), 0.01);
+        assertEquals(40, targetAccount.getBalance(), 0.01);
+    }
+
+    @Test
+    public void testTransferTransactionHistory(){
+        Bank bank = new Bank();
+
+        BankAccount startingAccount = bank.createBankAccount();
+        BankAccount targetAccount = bank.createBankAccount();
+
+        startingAccount.deposit(100);
+        startingAccount.transfer(targetAccount, 40);
+
+        List<String> startingHistory = startingAccount.getTransactionHistory();
+        List<String> targetHistory = targetAccount.getTransactionHistory();
+
+        assertEquals(2, startingHistory.size());
+        assertEquals(1, targetHistory.size()); 
+
+        assertEquals("Deposit: $100.0", startingHistory.get(0));
+        assertEquals("Transfer to Account 1: $40.0", startingHistory.get(1));
+        assertEquals("Transfer from Account 0: $40.0", targetHistory.get(0));      
     }
 
 }

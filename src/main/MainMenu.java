@@ -7,8 +7,8 @@ import java.util.List;
 
 public class MainMenu {
 
-    private static final int EXIT_SELECTION = 5;
-	private static final int MAX_SELECTION = 5;
+    private static final int EXIT_SELECTION = 6;
+	private static final int MAX_SELECTION = 6;
 
     private BankAccount userAccount;
 	private ArrayList<BankAccount> accounts;
@@ -16,11 +16,13 @@ public class MainMenu {
     private Bank bank;
 
     public MainMenu() {
-        this.userAccount = new BankAccount();
+        this.bank = new Bank();
+        this.userAccount = bank.createBankAccount();
         this.keyboardInput = new Scanner(System.in);
         this.accounts = new ArrayList<>();
         this.accounts.add(userAccount);
-        this.bank = new Bank();
+
+        bank.createBankAccount();
     }
 
     public void displayOptions() {
@@ -28,13 +30,15 @@ public class MainMenu {
         
         System.out.println("1. Make a deposit");
 
-        System.out.println("2. Make a withdrawl");
+        System.out.println("2. Make a withdrawal");
 
         System.out.println("3. View account balances");
 
         System.out.println("4. View Transaction History");
 
-        System.out.println("5. Exit the app");
+        System.out.println("5. Transfer money to another customer");
+
+        System.out.println("6. Exit the app");
 
     }
 
@@ -62,8 +66,10 @@ public class MainMenu {
                 viewTransactionHistory();
                 break;
             case 5:
+                performTransfer();
                 break;
-
+            case 6: 
+                break;
         }
     }
 
@@ -91,7 +97,7 @@ public class MainMenu {
 
             if(overdraft){
                 System.out.println("An overdraft fee of $" + 
-                    userAccount.getOverdraftFee() + "has been charged.");
+                    userAccount.getOverdraftFee() + " has been charged.");
             }
             System.out.println("New balance is: $" + userAccount.getBalance());
         } else{
@@ -110,13 +116,14 @@ public class MainMenu {
         System.out.println("Which account would you like to access?");
         for (int i = 0; i < getNumOfAccounts(); i++){
             BankAccount currentAccount = accounts.get(i);
-            System.out.println((i+1) + ") Account " + currentAccount.getAccountID()+1);
+            System.out.println((i+1) + ") Account " + currentAccount.getAccountID());
         }
 
         int choice = keyboardInput.nextInt();
 
         BankAccount accountSelected = accounts.get(choice-1);
-        System.out.println("Balance for account # " + accountSelected.getAccountID()+1 + ": $" + accountSelected.getBalance());
+        System.out.println("Balance for account # " 
+            + accountSelected.getAccountID() + ": $" + accountSelected.getBalance());
     }
 
 
@@ -129,7 +136,7 @@ public class MainMenu {
         }
     }
     public void createAccount() {
-        accounts.add(new BankAccount());
+        accounts.add(bank.createBankAccount());
     }
 
     public int getNumOfAccounts() {
@@ -148,6 +155,45 @@ public class MainMenu {
                 System.out.println(history.get(i));
             }
         }
+    }
+
+    public void performTransfer() {
+        System.out.print("Enter the recipient's account ID: ");
+        int recipientID = keyboardInput.nextInt();
+
+        BankAccount recipientAccount = bank.findAccount(recipientID);
+
+        if(recipientAccount == null){
+            System.out.println("Account not found.");
+            return;
+        }
+
+        if(recipientAccount == userAccount){
+            System.out.println("You cannot transfer money to the same account!");
+            return; 
+        }
+
+        if(!recipientAccount.isAccountOpen() || !userAccount.isAccountOpen()) {
+            System.out.println("You cannot transfer money that involves a closed account!");
+            return;
+        }
+
+        System.out.print("Enter the amount you would like to transfer: ");
+        double transferAmount = keyboardInput.nextDouble();
+
+        if(!(transferAmount > 0)) {
+            System.out.println("Transfer amount must be positive! ");
+            return;
+        }
+
+        if(transferAmount > userAccount.getBalance()) {
+            System.out.println("Insufficient funds!");
+            return;
+        }
+
+        userAccount.transfer(recipientAccount, transferAmount);
+        System.out.println("Transfer was successful!");
+        System.out.println("Your new balance is: $" + userAccount.getBalance());
     }
     
 
