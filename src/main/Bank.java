@@ -9,7 +9,7 @@ public class Bank {
 
 
     public Bank(){
-    this.accountID = 0;
+    this.accountID = 100001;
     this.customerAccounts = new ArrayList<>();
     }
 
