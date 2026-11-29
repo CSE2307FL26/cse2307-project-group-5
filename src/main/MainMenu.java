@@ -7,8 +7,8 @@ import java.util.List;
 
 public class MainMenu {
 
-    private static final int EXIT_SELECTION = 4;
-	private static final int MAX_SELECTION = 4;
+    private static final int EXIT_SELECTION = 5;
+	private static final int MAX_SELECTION = 5;
 
     private BankAccount userAccount;
 	private ArrayList<BankAccount> accounts;
@@ -77,18 +77,27 @@ public class MainMenu {
     }
 
     public void performWithdrawl() {
-        double withdrawlAmount = -1;
-        while(withdrawlAmount < 0) {
+        double withdrawalAmount = -1;
+
+        while(withdrawalAmount < 0) {
             System.out.print("How much would you like to withdraw: ");
-            withdrawlAmount = keyboardInput.nextInt();
+            withdrawalAmount = keyboardInput.nextDouble();
         }
-        if (userAccount.withdraw(withdrawlAmount)){
-            System.out.println("Withdrawl successful! New balance is: $" + userAccount.getBalance());
-        }
-        else{
-        System.out.println("Sorry! Withdrawl has failed! There could be a few reasons for this!");
-        System.out.println("1) Tried to withdrawn more than the current balance. Current balance is: $" + userAccount.getBalance());
-        System.out.println("2) Daily withdrawl limit has been reached/withdrawl amount is over the daily limit. Daily limit remaining: $" + userAccount.getRemainingDailyLimit());
+
+        boolean overdraft = userAccount.isOverdraft(withdrawalAmount);
+
+        if (userAccount.withdraw(withdrawalAmount)){
+            System.out.println("Withdrawal successful!");
+
+            if(overdraft){
+                System.out.println("An overdraft fee of $" + 
+                    userAccount.getOverdraftFee() + "has been charged.");
+            }
+            System.out.println("New balance is: $" + userAccount.getBalance());
+        } else{
+        System.out.println("Sorry! Withdrawal has failed! There could be a few reasons for this!");
+        System.out.println("Daily withdrawal limit has been reached or the withdrawal amount exceeds the remaining daily limit!");
+        System.out.println("Daily limit remaining: $" + userAccount.getRemainingDailyLimit());
        }
     }
 
