@@ -13,6 +13,8 @@ public class BankAccount {
     private double totalWithdrawnToday;
     private double loanBalance;
     private static double overdraftFee = 35.0;
+    private String accountType = "Checking";
+
 
     public BankAccount() {
         this(0);
@@ -20,7 +22,7 @@ public class BankAccount {
     public BankAccount(int accountID){
         this.balance = 0;
         this.isOpen = true;
-        this.accountID = accountID;
+        this.accountID = 100000;
         this.loanBalance = 0;
     }
 
@@ -78,6 +80,18 @@ public class BankAccount {
             throw new IllegalStateException();
         }
 
+        if (this.loanBalance > 0) {
+            if (this.balance >= this.loanBalance) {
+                this.payBackLoan(this.loanBalance);
+            } else {
+                throw new IllegalStateException("Cannot close account with unpaid loan");
+            }
+        }
+        
+        if (this.balance > 0 && !this.withdraw(this.balance)) {
+            throw new IllegalStateException("Cannot withdraw remaining balance");
+        }
+
         if(this.balance < 0){
             throw new IllegalStateException("Cannot close account with a negative balance.");
         }
@@ -128,6 +142,9 @@ public class BankAccount {
     public int getAccountID() {
         return this.accountID;
     }
+    public void setAccountID(int newAccountID){
+        this.accountID = newAccountID;
+    }
 
     public void loan(double amount) {
         if (!this.isOpen) {
@@ -175,5 +192,12 @@ public class BankAccount {
         return overdraftFee;
     }
 
+    public String getAccountType(){
+        return this.accountType;
+    }
+
+    public void setAccountType(String newAccountType){
+        this.accountType = newAccountType;
+    }
     
 }

@@ -7,8 +7,8 @@ import java.util.List;
 
 public class MainMenu {
 
-    private static final int EXIT_SELECTION = 6;
-	private static final int MAX_SELECTION = 6;
+    private static final int EXIT_SELECTION = 7;
+	private static final int MAX_SELECTION = 7;
 
     private BankAccount userAccount;
 	private ArrayList<BankAccount> accounts;
@@ -36,9 +36,11 @@ public class MainMenu {
 
         System.out.println("4. View Transaction History");
 
-        System.out.println("5. Transfer money to another customer");
+        System.out.println("5. Create a new accout");
+      
+        System.out.println("6. Transfer money to another customer");
 
-        System.out.println("6. Exit the app");
+        System.out.println("7. Exit the app");
 
     }
 
@@ -66,46 +68,77 @@ public class MainMenu {
                 viewTransactionHistory();
                 break;
             case 5:
+                performCreateNewAccount();
+                break;
+            case 6:
                 performTransfer();
                 break;
-            case 6: 
+            case 7: 
                 break;
         }
     }
 
     public void performDeposit() {
         double depositAmount = -1;
+
+        System.out.println("Which account would you like to deposit int?");
+        for (int i = 0; i < getNumOfAccounts(); i++){
+            BankAccount currentAccount = accounts.get(i);
+            System.out.println((i+1) + ") Account " + currentAccount.getAccountID());
+        }
+        int choice = keyboardInput.nextInt();
+
+        BankAccount accountSelected = accounts.get(choice-1);
+
         while(depositAmount < 0) {
             System.out.print("How much would you like to deposit: ");
             depositAmount = keyboardInput.nextInt();
         }
+<<<<<<< HEAD
         userAccount.deposit(depositAmount);
         System.out.println("Deposit successful!");
         System.out.println("Your balance is: $" + userAccount.getBalance());
+=======
+        accountSelected.deposit(depositAmount);
+        
+>>>>>>> origin/development
     }
 
     public void performWithdrawl() {
         double withdrawalAmount = -1;
+
+        System.out.println("Which account would you like to deposit int?");
+        for (int i = 0; i < getNumOfAccounts(); i++){
+            BankAccount currentAccount = accounts.get(i);
+            System.out.println((i+1) + ") Account " + currentAccount.getAccountID());
+        }
+        int choice = keyboardInput.nextInt();
+
+        BankAccount accountSelected = accounts.get(choice-1);
 
         while(withdrawalAmount < 0) {
             System.out.print("How much would you like to withdraw: ");
             withdrawalAmount = keyboardInput.nextDouble();
         }
 
-        boolean overdraft = userAccount.isOverdraft(withdrawalAmount);
+        boolean overdraft = accountSelected.isOverdraft(withdrawalAmount);
 
-        if (userAccount.withdraw(withdrawalAmount)){
+        if (accountSelected.withdraw(withdrawalAmount)){
             System.out.println("Withdrawal successful!");
 
             if(overdraft){
                 System.out.println("An overdraft fee of $" + 
-                    userAccount.getOverdraftFee() + " has been charged.");
+                    accountSelected.getOverdraftFee() + "has been charged.");
             }
+<<<<<<< HEAD
             System.out.println("Your balance is: $" + userAccount.getBalance());
+=======
+            System.out.println("New balance is: $" + accountSelected.getBalance());
+>>>>>>> origin/development
         } else{
         System.out.println("Sorry! Withdrawal has failed! There could be a few reasons for this!");
         System.out.println("Daily withdrawal limit has been reached or the withdrawal amount exceeds the remaining daily limit!");
-        System.out.println("Daily limit remaining: $" + userAccount.getRemainingDailyLimit());
+        System.out.println("Daily limit remaining: $" + accountSelected.getRemainingDailyLimit());
        }
     }
 
@@ -126,6 +159,30 @@ public class MainMenu {
         BankAccount accountSelected = accounts.get(choice-1);
         System.out.println("Balance for account # " 
             + accountSelected.getAccountID() + ": $" + accountSelected.getBalance());
+    }
+
+     public void performCreateNewAccount(){
+        System.out.println("What type of account would you like to create with us?");
+        System.out.println("1) Checking");
+        System.out.println("2) Savings");
+
+        int choice = keyboardInput.nextInt();
+
+        createAccount();
+        BankAccount newAccount = accounts.get(accounts.size()-1);
+        newAccount.setAccountID(this.bank.makeAccountID());
+
+        if (choice == 1){
+            newAccount.setAccountType("Checking");
+        }
+        else if(choice == 2){
+            newAccount.setAccountType("Savings");
+        }
+        else{
+            System.out.println("Please pick a valid option");
+        }
+       
+        System.out.println("You new " + newAccount.getAccountType() + " has been created. Thank you for creating an account with us!");
     }
 
 

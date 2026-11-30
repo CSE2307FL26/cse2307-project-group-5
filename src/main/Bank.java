@@ -9,8 +9,8 @@ public class Bank {
 
 
     public Bank(){
-        this.accountID = 0;
-        this.customerAccounts = new ArrayList<>();
+    this.accountID = 100001;
+    this.customerAccounts = new ArrayList<>();
     }
 
     public int makeAccountID(){
