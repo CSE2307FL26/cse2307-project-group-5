@@ -80,6 +80,8 @@ public class MainMenu {
             depositAmount = keyboardInput.nextInt();
         }
         userAccount.deposit(depositAmount);
+        System.out.println("Deposit successful!");
+        System.out.println("Your balance is: $" + userAccount.getBalance());
     }
 
     public void performWithdrawl() {
@@ -99,7 +101,7 @@ public class MainMenu {
                 System.out.println("An overdraft fee of $" + 
                     userAccount.getOverdraftFee() + " has been charged.");
             }
-            System.out.println("New balance is: $" + userAccount.getBalance());
+            System.out.println("Your balance is: $" + userAccount.getBalance());
         } else{
         System.out.println("Sorry! Withdrawal has failed! There could be a few reasons for this!");
         System.out.println("Daily withdrawal limit has been reached or the withdrawal amount exceeds the remaining daily limit!");
