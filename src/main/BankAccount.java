@@ -10,15 +10,18 @@ public class BankAccount {
     private ArrayList<String> transactionHistory = new ArrayList<>();
     private boolean isOpen;
     private double loanBalance;
+    private boolean isFrozen;
 
     public BankAccount() {
         this.balance = 0;
         this.isOpen = true;
         this.accountID = 0;
         this.loanBalance = 0;
+        this.isFrozen = false;
     }
 
     public void deposit(double amount) {
+        this.requireNotFrozen();
         if (this.isOpen) {
             if (amount > 0) {
                 this.balance += amount;
@@ -36,6 +39,7 @@ public class BankAccount {
     }
 
     public void withdraw(double amount) {
+        this.requireNotFrozen();
         if (this.isOpen) {
             if (amount > 0 && this.balance >= amount) {
                 this.balance -= amount;
@@ -44,6 +48,7 @@ public class BankAccount {
         } else {
             throw new IllegalStateException();
         }
+
     }
 
     public List<String> getTransactionHistory() {
@@ -51,6 +56,8 @@ public class BankAccount {
     }
 
     public void closeAccount() {
+        this.requireNotFrozen();
+
         if (!this.isOpen) {
             throw new IllegalStateException();
         }
@@ -64,6 +71,7 @@ public class BankAccount {
         }
         this.withdraw(this.balance);
         this.isOpen = false;
+
     }
 
     public boolean isAccountOpen() {
@@ -71,6 +79,9 @@ public class BankAccount {
     }
 
     public void transfer(BankAccount otherAccount, double amount) {
+        this.requireNotFrozen();
+        otherAccount.requireNotFrozen();
+
         if (this == otherAccount) {
             throw new IllegalArgumentException();
         }
@@ -90,6 +101,8 @@ public class BankAccount {
     }
 
     public void loan(double amount) {
+        this.requireNotFrozen();
+
         if (!this.isOpen) {
             throw new IllegalStateException();
         }
@@ -102,6 +115,8 @@ public class BankAccount {
     }
 
     public void payBackLoan(double amount) {
+        this.requireNotFrozen();
+
         if (!this.isOpen) {
             throw new IllegalStateException("Account is closed");
         }
@@ -121,4 +136,25 @@ public class BankAccount {
     public double getLoanBalance() {
         return this.loanBalance;
     }
+
+    public void freezeAccount() {
+        this.requireNotFrozen();
+
+        if (!this.isOpen) {
+            throw new IllegalStateException("Account is closed");
+        }
+
+        this.isFrozen = true;
+    }
+
+    public boolean getFrozenStatus(){
+        return this.isFrozen;
+    }
+
+    private void requireNotFrozen() {
+        if (this.isFrozen) {
+            throw new IllegalStateException("Account is frozen");
+        }
+    }
+
 }
