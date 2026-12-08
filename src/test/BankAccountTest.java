@@ -477,6 +477,130 @@ public class BankAccountTest {
         assertThrows(IllegalStateException.class, () -> testAccount.payBackLoan(10));
     }
 
+    //Freezing Account Tests
+    @Test
+    public void testFreezeAccount() {
+        BankAccount testAccount = new BankAccount();
+
+        testAccount.freezeAccount();
+
+        assertTrue(testAccount.getFrozenStatus());
+    }
+
+    @Test
+    public void testDepositIntoFrozenAccount() {
+        BankAccount testAccount = new BankAccount();
+
+        testAccount.freezeAccount();
+        assertThrows(IllegalStateException.class, () -> testAccount.deposit(10));
+
+        assertTrue(testAccount.getFrozenStatus());
+        assertEquals(0, testAccount.getBalance(), 0.1);
+    }
+
+    @Test
+    public void testLoanIntoFrozenAccount() {
+        BankAccount testAccount = new BankAccount();
+
+        testAccount.freezeAccount();
+        assertThrows(IllegalStateException.class, () -> testAccount.loan(10));
+
+        assertTrue(testAccount.getFrozenStatus());
+        assertEquals(0, testAccount.getBalance(), 0.1);
+        assertEquals(0, testAccount.getLoanBalance(), 0.1);
+    }
+
+    @Test
+    public void testWithdrawFromFrozenAccount() {
+        BankAccount testAccount = new BankAccount();
+
+        testAccount.deposit(10);
+        testAccount.freezeAccount();
+        assertThrows(IllegalStateException.class, () -> testAccount.withdraw(10));
+
+        assertTrue(testAccount.getFrozenStatus());
+        assertEquals(10, testAccount.getBalance(), 0.1);
+    }
+
+    @Test
+    public void testTransferIntoFrozenAccount() {
+        BankAccount startAccount = new BankAccount();
+        BankAccount endAccount = new BankAccount();
+
+        startAccount.deposit(20);
+        endAccount.freezeAccount();
+        assertThrows(IllegalStateException.class, () -> startAccount.transfer(endAccount, 10));
+
+        assertTrue(endAccount.getFrozenStatus());
+        assertEquals(20, startAccount.getBalance(), 0.1);
+        assertEquals(0, endAccount.getBalance(), 0.1);
+    }
+
+    @Test
+    public void testTransferFromFrozenAccount() {
+        BankAccount startAccount = new BankAccount();
+        BankAccount endAccount = new BankAccount();
+
+        startAccount.deposit(20);
+        startAccount.freezeAccount();
+        assertThrows(IllegalStateException.class, () -> startAccount.transfer(endAccount, 10));
+
+        assertTrue(startAccount.getFrozenStatus());
+        assertEquals(20, startAccount.getBalance(), 0.1);
+        assertEquals(0, endAccount.getBalance(), 0.1);
+    }
+
+    @Test
+    public void testTransferFromFrozenAccountIntoFrozenAccount() {
+        BankAccount startAccount = new BankAccount();
+        BankAccount endAccount = new BankAccount();
+
+        startAccount.deposit(20);
+        startAccount.freezeAccount();
+        endAccount.freezeAccount();
+        assertThrows(IllegalStateException.class, () -> startAccount.transfer(endAccount, 10));
+
+        assertTrue(startAccount.getFrozenStatus());
+        assertTrue(endAccount.getFrozenStatus());
+        assertEquals(20, startAccount.getBalance(), 0.1);
+        assertEquals(0, endAccount.getBalance(), 0.1);
+    }
+
+    @Test
+    public void testFreezeAccountWithLoans() {
+        BankAccount testAccount = new BankAccount();
+
+        testAccount.loan(20);
+        testAccount.freezeAccount();
+
+        assertTrue(testAccount.getFrozenStatus());
+        assertEquals(20, testAccount.getBalance(), 0.1);
+        assertEquals(20, testAccount.getLoanBalance(), 0.1);
+    }
+
+    @Test
+    public void testPayBackLoanFromFrozen() {
+        BankAccount testAccount = new BankAccount();
+
+        testAccount.loan(20);
+        testAccount.freezeAccount();
+        assertThrows(IllegalStateException.class, () -> testAccount.payBackLoan(20));
+
+        assertTrue(testAccount.getFrozenStatus());
+        assertEquals(20, testAccount.getBalance(), 0.1);
+        assertEquals(20, testAccount.getLoanBalance(), 0.1);
+    }
+
+    @Test
+    public void testCloseFrozenAccount() {
+        BankAccount testAccount = new BankAccount();
+        
+        testAccount.freezeAccount();
+        assertThrows(IllegalStateException.class, () -> testAccount.closeAccount());
+
+        assertTrue(testAccount.getFrozenStatus());
+        assertFalse(testAccount.isAccountOpen());
+
     @Test 
     public void testWithdrawalWithOverdraft() {
         BankAccount testAccount = new BankAccount();

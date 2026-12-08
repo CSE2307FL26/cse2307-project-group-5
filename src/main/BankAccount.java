@@ -12,21 +12,24 @@ public class BankAccount {
     private double dailyLimit = 1000;
     private double totalWithdrawnToday;
     private double loanBalance;
+    private boolean isFrozen;
     private static double overdraftFee = 35.0;
     private String accountType = "Checking";
 
 
     public BankAccount() {
-        this(0);
+        this(100000);
     }
     public BankAccount(int accountID){
         this.balance = 0;
         this.isOpen = true;
-        this.accountID = 100000;
+        this.accountID = accountID;
         this.loanBalance = 0;
+        this.isFrozen = false;
     }
 
     public void deposit(double amount) {
+        this.requireNotFrozen();
         if (this.isOpen) {
             if (amount > 0) {
                 this.balance += amount;
@@ -44,6 +47,7 @@ public class BankAccount {
     }
 
     public boolean withdraw(double amount) {
+        this.requireNotFrozen();
         if (!this.isOpen) {
             throw new IllegalStateException();
         }
@@ -59,15 +63,15 @@ public class BankAccount {
         this.balance -= amount;
         this.totalWithdrawnToday += amount;
         transactionHistory.add("Withdrawal: $" + amount);
-        
-        if(overdraft){
+
+        if (overdraft) {
             chargeOverdraftFee();
         }
 
         return true;
     }
 
-    public double getRemainingDailyLimit(){
+    public double getRemainingDailyLimit() {
         return dailyLimit - this.totalWithdrawnToday;
     }
 
@@ -76,6 +80,8 @@ public class BankAccount {
     }
 
     public void closeAccount() {
+        this.requireNotFrozen();
+
         if (!this.isOpen) {
             throw new IllegalStateException();
         }
@@ -87,25 +93,13 @@ public class BankAccount {
                 throw new IllegalStateException("Cannot close account with unpaid loan");
             }
         }
-        
+
         if (this.balance > 0 && !this.withdraw(this.balance)) {
             throw new IllegalStateException("Cannot withdraw remaining balance");
         }
 
-        if(this.balance < 0){
+        if (this.balance < 0) {
             throw new IllegalStateException("Cannot close account with a negative balance.");
-        }
-
-        if (this.loanBalance > 0) {
-            if (this.balance >= this.loanBalance) {
-                this.payBackLoan(this.loanBalance);
-            } else {
-                throw new IllegalStateException("Cannot close account with unpaid loan");
-            }
-        }
-        
-        if (this.balance > 0 && !this.withdraw(this.balance)) {
-            throw new IllegalStateException("Cannot withdraw remaining balance");
         }
 
         this.isOpen = false;
@@ -118,7 +112,11 @@ public class BankAccount {
     public void transfer(BankAccount otherAccount, double amount) {
         if (otherAccount == null){
             throw new IllegalArgumentException();
-        }
+        }  
+        
+        this.requireNotFrozen();
+        otherAccount.requireNotFrozen();
+      
         if (this == otherAccount) {
             throw new IllegalArgumentException();
         }
@@ -147,6 +145,8 @@ public class BankAccount {
     }
 
     public void loan(double amount) {
+        this.requireNotFrozen();
+
         if (!this.isOpen) {
             throw new IllegalStateException();
         }
@@ -159,6 +159,8 @@ public class BankAccount {
     }
 
     public void payBackLoan(double amount) {
+        this.requireNotFrozen();
+
         if (!this.isOpen) {
             throw new IllegalStateException("Account is closed");
         }
@@ -177,6 +179,26 @@ public class BankAccount {
 
     public double getLoanBalance() {
         return this.loanBalance;
+    }
+
+    public void freezeAccount() {
+        this.requireNotFrozen();
+
+        if (!this.isOpen) {
+            throw new IllegalStateException("Account is closed");
+        }
+
+        this.isFrozen = true;
+    }
+
+    public boolean getFrozenStatus(){
+        return this.isFrozen;
+    }
+
+    private void requireNotFrozen() {
+        if (this.isFrozen) {
+            throw new IllegalStateException("Account is frozen");
+        }
     }
 
     public boolean isOverdraft(double amount){
