@@ -12,41 +12,39 @@ public class BankAccount {
     private double dailyLimit = 1000;
     private double totalWithdrawnToday;
     private double loanBalance;
+    private boolean isFrozen;
     private static double overdraftFee = 35.0;
     private String accountType = "Checking";
 
-
     public BankAccount() {
-        this(0);
+        this(100000);
     }
-    public BankAccount(int accountID){
+
+    public BankAccount(int accountID) {
         this.balance = 0;
         this.isOpen = true;
-        this.accountID = 100000;
+        this.accountID = accountID;
         this.loanBalance = 0;
+        this.isFrozen = false;
     }
 
     public void deposit(double amount) {
-        if (this.isOpen) {
-            if (amount > 0) {
-                this.balance += amount;
-                transactionHistory.add("Deposit: $" + amount);
-            } else {
-                throw new IllegalArgumentException();
-            }
-        } else {
-            throw new IllegalStateException();
-        }
-    }
+        this.requireNotFrozen();
+        this.checkIfAccountOpen();
 
-    public double getBalance() {
-        return this.balance;
+        if (amount > 0) {
+            this.balance += amount;
+            transactionHistory.add("Deposit: $" + amount);
+        } else {
+            throw new IllegalArgumentException();
+        }
+
     }
 
     public boolean withdraw(double amount) {
-        if (!this.isOpen) {
-            throw new IllegalStateException();
-        }
+        this.requireNotFrozen();
+        this.checkIfAccountOpen();
+
         if (amount <= 0) {
             return false;
         }
@@ -59,72 +57,45 @@ public class BankAccount {
         this.balance -= amount;
         this.totalWithdrawnToday += amount;
         transactionHistory.add("Withdrawal: $" + amount);
-        
-        if(overdraft){
+
+        if (overdraft) {
             chargeOverdraftFee();
         }
 
         return true;
     }
 
-    public double getRemainingDailyLimit(){
-        return dailyLimit - this.totalWithdrawnToday;
-    }
-
-    public List<String> getTransactionHistory() {
-        return new ArrayList<>(transactionHistory);
-    }
-
     public void closeAccount() {
-        if (!this.isOpen) {
-            throw new IllegalStateException();
-        }
+        this.requireNotFrozen();
+        this.checkIfAccountOpen();
 
-        if (this.loanBalance > 0) {
-            if (this.balance >= this.loanBalance) {
-                this.payBackLoan(this.loanBalance);
-            } else {
-                throw new IllegalStateException("Cannot close account with unpaid loan");
-            }
-        }
-        
+        checkLoanPaid();
+
         if (this.balance > 0 && !this.withdraw(this.balance)) {
             throw new IllegalStateException("Cannot withdraw remaining balance");
         }
 
-        if(this.balance < 0){
+        if (this.balance < 0) {
             throw new IllegalStateException("Cannot close account with a negative balance.");
-        }
-
-        if (this.loanBalance > 0) {
-            if (this.balance >= this.loanBalance) {
-                this.payBackLoan(this.loanBalance);
-            } else {
-                throw new IllegalStateException("Cannot close account with unpaid loan");
-            }
-        }
-        
-        if (this.balance > 0 && !this.withdraw(this.balance)) {
-            throw new IllegalStateException("Cannot withdraw remaining balance");
         }
 
         this.isOpen = false;
     }
 
-    public boolean isAccountOpen() {
-        return this.isOpen;
-    }
-
     public void transfer(BankAccount otherAccount, double amount) {
-        if (otherAccount == null){
+        if (otherAccount == null) {
             throw new IllegalArgumentException();
         }
+
         if (this == otherAccount) {
             throw new IllegalArgumentException();
         }
-        if (!this.isOpen || !otherAccount.isOpen) {
-            throw new IllegalStateException();
-        }
+
+        this.requireNotFrozen();
+        otherAccount.requireNotFrozen();
+        this.checkIfAccountOpen();
+        otherAccount.checkIfAccountOpen();
+
         if (!(amount > 0) || amount > this.balance) {
             throw new IllegalArgumentException();
         }
@@ -132,24 +103,17 @@ public class BankAccount {
         this.balance -= amount;
         otherAccount.balance += amount;
 
-        transactionHistory.add("Transfer to Account " 
-            + otherAccount.getAccountID() + ": $" + amount);
-        
-        otherAccount.transactionHistory.add("Transfer from Account " 
-            + this.getAccountID() + ": $" + amount);
-    }
+        transactionHistory.add("Transfer to Account "
+                + otherAccount.getAccountID() + ": $" + amount);
 
-    public int getAccountID() {
-        return this.accountID;
-    }
-    public void setAccountID(int newAccountID){
-        this.accountID = newAccountID;
+        otherAccount.transactionHistory.add("Transfer from Account "
+                + this.getAccountID() + ": $" + amount);
     }
 
     public void loan(double amount) {
-        if (!this.isOpen) {
-            throw new IllegalStateException();
-        }
+        this.requireNotFrozen();
+        this.checkIfAccountOpen();
+
         if (amount <= 0) {
             throw new IllegalArgumentException();
         }
@@ -159,9 +123,9 @@ public class BankAccount {
     }
 
     public void payBackLoan(double amount) {
-        if (!this.isOpen) {
-            throw new IllegalStateException("Account is closed");
-        }
+        this.requireNotFrozen();
+        this.checkIfAccountOpen();
+
         if (!(amount > 0)) {
             throw new IllegalArgumentException("Payment must be positive");
         }
@@ -175,29 +139,86 @@ public class BankAccount {
         this.loanBalance -= amount;
     }
 
+    public void freezeAccount() {
+        this.requireNotFrozen();
+        this.checkIfAccountOpen();
+
+        this.isFrozen = true;
+    }
+
+    public boolean isOverdraft(double amount) {
+        return amount > this.balance;
+    }
+
+    public int getAccountID() {
+        return this.accountID;
+    }
+
+    public boolean isAccountOpen() {
+        return this.isOpen;
+    }
+
+    public void setAccountID(int newAccountID) {
+        this.accountID = newAccountID;
+    }
+
+    public double getRemainingDailyLimit() {
+        return dailyLimit - this.totalWithdrawnToday;
+    }
+
+    public List<String> getTransactionHistory() {
+        return new ArrayList<>(transactionHistory);
+    }
+
+    public double getOverdraftFee() {
+        return overdraftFee;
+    }
+
+    public String getAccountType() {
+        return this.accountType;
+    }
+
+    public boolean getFrozenStatus() {
+        return this.isFrozen;
+    }
+
+    public double getBalance() {
+        return this.balance;
+    }
+
     public double getLoanBalance() {
         return this.loanBalance;
     }
 
-    public boolean isOverdraft(double amount){
-        return amount > this.balance;
+    public void setAccountType(String newAccountType) {
+        this.accountType = newAccountType;
     }
 
-    private void chargeOverdraftFee(){
+    private void checkIfAccountOpen() {
+        if (!this.isOpen) {
+            throw new IllegalStateException("Account is closed");
+        }
+    }
+
+    private void checkLoanPaid() {
+        if (this.loanBalance > 0) {
+            if (this.balance >= this.loanBalance) {
+                this.payBackLoan(this.loanBalance);
+            } else {
+                throw new IllegalStateException("Cannot close account with unpaid loan");
+            }
+        }
+    }
+
+    private void requireNotFrozen() {
+        if (this.isFrozen) {
+            throw new IllegalStateException("Account is frozen");
+        }
+    }
+
+    private void chargeOverdraftFee() {
         this.balance -= overdraftFee;
         transactionHistory.add("Overdraft Fee: $" + overdraftFee);
     }
 
-    public double getOverdraftFee(){
-        return overdraftFee;
-    }
-
-    public String getAccountType(){
-        return this.accountType;
-    }
-
-    public void setAccountType(String newAccountType){
-        this.accountType = newAccountType;
-    }
-    
 }
