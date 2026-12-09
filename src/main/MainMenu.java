@@ -150,17 +150,13 @@ public class MainMenu {
             System.out.println("Daily limit remaining: $" + accountSelected.getRemainingDailyLimit());
         }
     }
+}
 
     public void performViewAccountBalances() {
         if (getNumOfAccounts() == 0) {
             System.out.println("You do not currently have any accounts with us.");
             return;
-        }
 
-        System.out.println("Which account would you like to access?");
-        for (int i = 0; i < getNumOfAccounts(); i++){
-            BankAccount currentAccount = accounts.get(i);
-            System.out.println((i+1) + ") " + currentAccount.getAccountName());
         }
         BankAccount accountSelected = selectAccount("access");
 
@@ -168,7 +164,6 @@ public class MainMenu {
             return;
         }
 
-        BankAccount accountSelected = accounts.get(choice-1);
         System.out.println("Balance for account: " 
             + accountSelected.getAccountName() + ": $" + accountSelected.getBalance());
     }
@@ -187,7 +182,7 @@ public class MainMenu {
 
         if (choice == 1) {
             newAccount.setAccountType("Checking");
-        } else {
+        } else if (choice == 2) {
             newAccount.setAccountType("Savings");
         }
         else{
@@ -211,9 +206,6 @@ public class MainMenu {
         System.out.print("What would you like to name you account?: ");
         String name = keyboardInput.nextLine();
         account.setAccountName(name);
-    }
-
-        System.out.println("Your new " + newAccount.getAccountType() + " has been created. Thank you for creating an account with us!");
     }
 
     public void run() {
