@@ -146,6 +146,15 @@ public class BankAccount {
         this.isFrozen = true;
     }
 
+    public void unfreezeAccount() {
+        if (!this.isFrozen) {
+            throw new IllegalStateException("Account is not frozen");
+        }
+
+        this.isFrozen = false;
+
+    }
+
     public boolean isOverdraft(double amount) {
         return amount > this.balance;
     }
