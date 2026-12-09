@@ -89,6 +89,12 @@ public class MainMenu {
 
     public void performDeposit() {
 
+        System.out.println("Which account would you like to deposit int?");
+        for (int i = 0; i < getNumOfAccounts(); i++){
+            BankAccount currentAccount = accounts.get(i);
+            System.out.println((i+1) + ") " + currentAccount.getAccountName());
+        }
+        int choice = keyboardInput.nextInt();
         BankAccount accountSelected = selectAccount("deposit into");
 
         if (!canUseAccount(accountSelected, "Depositing")) {
@@ -113,6 +119,10 @@ public class MainMenu {
 
     public void performWithdrawl() {
 
+        System.out.println("Which account would you like to deposit int?");
+        for (int i = 0; i < getNumOfAccounts(); i++){
+            BankAccount currentAccount = accounts.get(i);
+            System.out.println((i+1) + ") " + currentAccount.getAccountName());
         BankAccount accountSelected = selectAccount("withdraw from");
         if (!canUseAccount(accountSelected, "Withdrawal")) {
             return;
@@ -147,22 +157,24 @@ public class MainMenu {
             return;
         }
 
+        System.out.println("Which account would you like to access?");
+        for (int i = 0; i < getNumOfAccounts(); i++){
+            BankAccount currentAccount = accounts.get(i);
+            System.out.println((i+1) + ") " + currentAccount.getAccountName());
+        }
         BankAccount accountSelected = selectAccount("access");
 
         if (accountSelected == null) {
             return;
         }
 
-        System.out.println("Balance for account # "
-                + accountSelected.getAccountID() + ": $" + accountSelected.getBalance());
+        BankAccount accountSelected = accounts.get(choice-1);
+        System.out.println("Balance for account: " 
+            + accountSelected.getAccountName() + ": $" + accountSelected.getBalance());
     }
 
-    public void performCreateNewAccount() {
-        System.out.println("What type of account would you like to create with us?");
-        System.out.println("1) Checking");
-        System.out.println("2) Savings");
-
-        int choice = keyboardInput.nextInt();
+     public void performCreateNewAccount(){
+         int choice = askAccountType();
 
         if (choice != 1 && choice != 2) {
             System.out.println("Please pick a valid option");
@@ -178,6 +190,28 @@ public class MainMenu {
         } else {
             newAccount.setAccountType("Savings");
         }
+        else{
+            System.out.println("Please pick a valid option");
+        }
+
+        nameAccount(newAccount);
+       
+        System.out.println("You new " + newAccount.getAccountType() + " has been created: '" + newAccount.getAccountName() + "' Thank you for creating an account with us!");
+    }
+
+    public int askAccountType() {
+        System.out.println("What type of account would you like to create with us?");
+        System.out.println("1) Checking");
+        System.out.println("2) Savings");
+        return keyboardInput.nextInt();
+    }
+
+    public void nameAccount(BankAccount account){
+        keyboardInput.nextLine();
+        System.out.print("What would you like to name you account?: ");
+        String name = keyboardInput.nextLine();
+        account.setAccountName(name);
+    }
 
         System.out.println("Your new " + newAccount.getAccountType() + " has been created. Thank you for creating an account with us!");
     }
