@@ -2,9 +2,9 @@
 
 ## Team Members:
 
-* 
-* 
-* 
+* Eliana Sobel
+* Caitlin Bui
+* Brooke
 * 
 
 ## User stories
