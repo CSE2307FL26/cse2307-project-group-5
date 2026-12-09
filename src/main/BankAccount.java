@@ -14,6 +14,7 @@ public class BankAccount {
     private double loanBalance;
     private static double overdraftFee = 35.0;
     private String accountType = "Checking";
+    private String accountName = "My Account";
 
 
     public BankAccount() {
@@ -199,5 +200,11 @@ public class BankAccount {
     public void setAccountType(String newAccountType){
         this.accountType = newAccountType;
     }
-    
+    public String getAccountName() {
+        return this.accountName;
+    }
+
+    public void setAccountName(String accountName) {
+        this.accountName = accountName;
+    }
 }
