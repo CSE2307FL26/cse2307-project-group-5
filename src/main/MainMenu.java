@@ -44,6 +44,8 @@ public class MainMenu {
         System.out.println("8. Freeze an account");
 
         System.out.println("9. Unfreeze an account");
+        System.out.println("10. Take out a loan");
+        System.out.println("11. Pay back a loan");
 
     }
 
@@ -83,6 +85,12 @@ public class MainMenu {
                 break;
             case 9:
                 performUnfreezeAccount();
+                break;
+            case 10:
+                performLoan();
+                break;
+            case 11:
+                performPayBackLoan();
                 break;
         }
     }
@@ -278,6 +286,75 @@ public class MainMenu {
             accountSelected.unfreezeAccount();
             System.out.println("Account " + accountSelected.getAccountID() + " has been unfrozen.");
         }
+    }
+
+    public void performLoan() {
+        BankAccount accountSelected = selectAccount("take a loan on");
+
+        if (!canUseAccount(accountSelected, "Taking a loan")) {
+            return;
+        }
+
+        System.out.print("How much would you like to borrow: ");
+        double loanAmount = keyboardInput.nextDouble();
+
+        if (!(loanAmount > 0)) {
+            System.out.println("Loan amount must be positive.");
+            return;
+        }
+
+        accountSelected.loan(loanAmount);
+        System.out.println("Loan approved!");
+        System.out.println("Your balance is: $" + accountSelected.getBalance());
+        System.out.println("Your loan balance is: $" + accountSelected.getLoanBalance());
+    }
+
+    public void performPayBackLoan() {
+        BankAccount accountSelected = selectAccount("pay back a loan on");
+
+        if (!canUseAccount(accountSelected, "Paying back a loan")) {
+            return;
+        }
+
+        if (accountSelected.getLoanBalance() <= 0) {
+            System.out.println("That account has no outstanding loan.");
+            return;
+        }
+
+        System.out.println("Your loan balance is: $" + accountSelected.getLoanBalance());
+        double payment = readPositiveAmount("How much would you like to pay back: ", "Payment");
+
+        if (payment < 0 || !canPayBack(accountSelected, payment)) {
+            return;
+        }
+
+        accountSelected.payBackLoan(payment);
+        System.out.println("Payment successful!");
+        System.out.println("Your balance is: $" + accountSelected.getBalance());
+        System.out.println("Remaining loan balance: $" + accountSelected.getLoanBalance());
+    }
+
+    private double readPositiveAmount(String prompt, String name) {
+        System.out.print(prompt);
+        double amount = keyboardInput.nextDouble();
+
+        if (!(amount > 0)) {
+            System.out.println(name + " amount must be positive.");
+            return -1;
+        }
+        return amount;
+    }
+
+    private boolean canPayBack(BankAccount account, double payment) {
+        if (payment > account.getLoanBalance()) {
+            System.out.println("Payment exceeds your loan balance.");
+            return false;
+        }
+        if (payment > account.getBalance()) {
+            System.out.println("Insufficient funds.");
+            return false;
+        }
+        return true;
     }
 
     private BankAccount selectAccount(String action) {
