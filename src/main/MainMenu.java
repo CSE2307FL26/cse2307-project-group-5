@@ -1,17 +1,16 @@
 package main;
 
-import java.util.Scanner;
-
-import java.util.ArrayList; 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Scanner;
 
 public class MainMenu {
 
     private static final int EXIT_SELECTION = 7;
-	private static final int MAX_SELECTION = 7;
+    private static final int MAX_SELECTION = 9;
 
     private BankAccount userAccount;
-	private ArrayList<BankAccount> accounts;
+    private ArrayList<BankAccount> accounts;
     private Scanner keyboardInput;
     private Bank bank;
 
@@ -27,7 +26,7 @@ public class MainMenu {
 
     public void displayOptions() {
         System.out.println("Welcome to the 237 Bank App!");
-        
+
         System.out.println("1. Make a deposit");
 
         System.out.println("2. Make a withdrawal");
@@ -36,17 +35,21 @@ public class MainMenu {
 
         System.out.println("4. View Transaction History");
 
-        System.out.println("5. Create a new accout");
-      
+        System.out.println("5. Create a new account");
+
         System.out.println("6. Transfer money to another customer");
 
         System.out.println("7. Exit the app");
+
+        System.out.println("8. Freeze an account");
+
+        System.out.println("9. Unfreeze an account");
 
     }
 
     public int getUserSelection(int max) {
         int selection = -1;
-        while(selection < 1 || selection > max) {
+        while (selection < 1 || selection > max) {
             System.out.print("Please make a selection: ");
             selection = keyboardInput.nextInt();
         }
@@ -73,13 +76,18 @@ public class MainMenu {
             case 6:
                 performTransfer();
                 break;
-            case 7: 
+            case 7:
+                break;
+            case 8:
+                performFreezeAccount();
+                break;
+            case 9:
+                performUnfreezeAccount();
                 break;
         }
     }
 
     public void performDeposit() {
-        double depositAmount = -1;
 
         System.out.println("Which account would you like to deposit int?");
         for (int i = 0; i < getNumOfAccounts(); i++){
@@ -87,56 +95,64 @@ public class MainMenu {
             System.out.println((i+1) + ") " + currentAccount.getAccountName());
         }
         int choice = keyboardInput.nextInt();
+        BankAccount accountSelected = selectAccount("deposit into");
 
-        BankAccount accountSelected = accounts.get(choice-1);
-
-        while(depositAmount < 0) {
-            System.out.print("How much would you like to deposit: ");
-            depositAmount = keyboardInput.nextInt();
-            userAccount.deposit(depositAmount);
-            System.out.println("Deposit successful!");
-            System.out.println("Your balance is: $" + userAccount.getBalance());
-            accountSelected.deposit(depositAmount);
+        if (!canUseAccount(accountSelected, "Depositing")) {
+            return;
         }
-        
+
+        double depositAmount = 0;
+        while (depositAmount <= 0) {
+            System.out.print("How much would you like to deposit: ");
+            depositAmount = keyboardInput.nextDouble();
+
+            if (depositAmount <= 0) {
+                System.out.println("Deposit amount must be positive.");
+            }
+        }
+
+        accountSelected.deposit(depositAmount);
+        System.out.println("Deposit successful!");
+        System.out.println("Your balance is: $" + accountSelected.getBalance());
+
     }
 
     public void performWithdrawl() {
-        double withdrawalAmount = -1;
 
         System.out.println("Which account would you like to deposit int?");
         for (int i = 0; i < getNumOfAccounts(); i++){
             BankAccount currentAccount = accounts.get(i);
             System.out.println((i+1) + ") " + currentAccount.getAccountName());
+        BankAccount accountSelected = selectAccount("withdraw from");
+        if (!canUseAccount(accountSelected, "Withdrawal")) {
+            return;
         }
-        int choice = keyboardInput.nextInt();
 
-        BankAccount accountSelected = accounts.get(choice-1);
-
-        while(withdrawalAmount < 0) {
+        double withdrawalAmount = -1;
+        while (withdrawalAmount <= 0) {
             System.out.print("How much would you like to withdraw: ");
             withdrawalAmount = keyboardInput.nextDouble();
         }
 
         boolean overdraft = accountSelected.isOverdraft(withdrawalAmount);
 
-        if (accountSelected.withdraw(withdrawalAmount)){
+        if (accountSelected.withdraw(withdrawalAmount)) {
             System.out.println("Withdrawal successful!");
 
-            if(overdraft){
-                System.out.println("An overdraft fee of $" + 
-                    accountSelected.getOverdraftFee() + "has been charged.");
+            if (overdraft) {
+                System.out.println("An overdraft fee of $"
+                        + accountSelected.getOverdraftFee() + " has been charged.");
             }
             System.out.println("New balance is: $" + accountSelected.getBalance());
-        } else{
-        System.out.println("Sorry! Withdrawal has failed! There could be a few reasons for this!");
-        System.out.println("Daily withdrawal limit has been reached or the withdrawal amount exceeds the remaining daily limit!");
-        System.out.println("Daily limit remaining: $" + accountSelected.getRemainingDailyLimit());
-       }
+        } else {
+            System.out.println("Sorry! Withdrawal has failed! There could be a few reasons for this!");
+            System.out.println("Daily withdrawal limit has been reached or the withdrawal amount exceeds the remaining daily limit!");
+            System.out.println("Daily limit remaining: $" + accountSelected.getRemainingDailyLimit());
+        }
     }
 
-    public void performViewAccountBalances(){
-        if (getNumOfAccounts() == 0){
+    public void performViewAccountBalances() {
+        if (getNumOfAccounts() == 0) {
             System.out.println("You do not currently have any accounts with us.");
             return;
         }
@@ -146,8 +162,11 @@ public class MainMenu {
             BankAccount currentAccount = accounts.get(i);
             System.out.println((i+1) + ") " + currentAccount.getAccountName());
         }
+        BankAccount accountSelected = selectAccount("access");
 
-        int choice = keyboardInput.nextInt();
+        if (accountSelected == null) {
+            return;
+        }
 
         BankAccount accountSelected = accounts.get(choice-1);
         System.out.println("Balance for account: " 
@@ -157,14 +176,18 @@ public class MainMenu {
      public void performCreateNewAccount(){
          int choice = askAccountType();
 
+        if (choice != 1 && choice != 2) {
+            System.out.println("Please pick a valid option");
+            return;
+        }
+
         createAccount();
-        BankAccount newAccount = accounts.get(accounts.size()-1);
+        BankAccount newAccount = accounts.get(accounts.size() - 1);
         newAccount.setAccountID(this.bank.makeAccountID());
 
-        if (choice == 1){
+        if (choice == 1) {
             newAccount.setAccountType("Checking");
-        }
-        else if(choice == 2){
+        } else {
             newAccount.setAccountType("Savings");
         }
         else{
@@ -190,15 +213,18 @@ public class MainMenu {
         account.setAccountName(name);
     }
 
+        System.out.println("Your new " + newAccount.getAccountType() + " has been created. Thank you for creating an account with us!");
+    }
 
     public void run() {
         int selection = -1;
-        while(selection != EXIT_SELECTION) {
+        while (selection != EXIT_SELECTION) {
             displayOptions();
             selection = getUserSelection(MAX_SELECTION);
             processInput(selection);
         }
     }
+
     public void createAccount() {
         accounts.add(bank.createBankAccount());
     }
@@ -206,16 +232,16 @@ public class MainMenu {
     public int getNumOfAccounts() {
         return accounts.size();
     }
- 
+
     public void viewTransactionHistory() {
         List<String> history = userAccount.getTransactionHistory();
 
-        if(history.isEmpty()) {
+        if (history.isEmpty()) {
             System.out.println("No transactions have occurred.");
         } else {
             System.out.println("Transaction History: ");
-            
-            for (int i = 0; i < history.size(); i++){
+
+            for (int i = 0; i < history.size(); i++) {
                 System.out.println(history.get(i));
             }
         }
@@ -227,30 +253,32 @@ public class MainMenu {
 
         BankAccount recipientAccount = bank.findAccount(recipientID);
 
-        if(recipientAccount == null){
+        if (recipientAccount == null) {
             System.out.println("Account not found.");
             return;
         }
 
-        if(recipientAccount == userAccount){
-            System.out.println("You cannot transfer money to the same account!");
-            return; 
+        if (!canUseAccount(userAccount, "Transferring")) {
+            return;
+        }
+        if (!canUseAccount(recipientAccount, "Transferring")) {
+            return;
         }
 
-        if(!recipientAccount.isAccountOpen() || !userAccount.isAccountOpen()) {
-            System.out.println("You cannot transfer money that involves a closed account!");
+        if (recipientAccount == userAccount) {
+            System.out.println("You cannot transfer money to the same account!");
             return;
         }
 
         System.out.print("Enter the amount you would like to transfer: ");
         double transferAmount = keyboardInput.nextDouble();
 
-        if(!(transferAmount > 0)) {
+        if (!(transferAmount > 0)) {
             System.out.println("Transfer amount must be positive! ");
             return;
         }
 
-        if(transferAmount > userAccount.getBalance()) {
+        if (transferAmount > userAccount.getBalance()) {
             System.out.println("Insufficient funds!");
             return;
         }
@@ -259,9 +287,63 @@ public class MainMenu {
         System.out.println("Transfer was successful!");
         System.out.println("Your new balance is: $" + userAccount.getBalance());
     }
-    
 
+    public void performFreezeAccount() {
+        BankAccount accountSelected = selectAccount("freeze");
 
+        if (!canUseAccount(accountSelected, "Freezing")) {
+            return;
+        }
+
+        accountSelected.freezeAccount();
+        System.out.println("Account " + accountSelected.getAccountID() + " has been frozen.");
+
+    }
+
+    public void performUnfreezeAccount() {
+        BankAccount accountSelected = selectAccount("unfreeze");
+        if (accountSelected == null) {
+            return;
+        }
+
+        if (!accountSelected.getFrozenStatus()) {
+            System.out.println("That account is not frozen.");
+        } else {
+            accountSelected.unfreezeAccount();
+            System.out.println("Account " + accountSelected.getAccountID() + " has been unfrozen.");
+        }
+    }
+
+    private BankAccount selectAccount(String action) {
+        System.out.println("Which account would you like to " + action + "?");
+        for (int i = 0; i < getNumOfAccounts(); i++) {
+            BankAccount currentAccount = accounts.get(i);
+            System.out.println((i + 1) + ") Account " + currentAccount.getAccountID());
+        }
+        int choice = keyboardInput.nextInt();
+
+        if (choice < 1 || choice > getNumOfAccounts()) {
+            System.out.println("Invalid account selection.");
+            return null;
+        }
+
+        return accounts.get(choice - 1);
+    }
+
+    private boolean canUseAccount(BankAccount account, String action) {
+        if (account == null) {
+            return false;
+        }
+        if (account.getFrozenStatus()) {
+            System.out.println("That account is frozen. " + action + " is not allowed.");
+            return false;
+        }
+        if (!account.isAccountOpen()) {
+            System.out.println("That account is closed.");
+            return false;
+        }
+        return true;
+    }
 
     public static void main(String[] args) {
         MainMenu bankApp = new MainMenu();
