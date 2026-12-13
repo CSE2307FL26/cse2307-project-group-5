@@ -20,8 +20,6 @@ public class MainMenu {
         this.keyboardInput = new Scanner(System.in);
         this.accounts = new ArrayList<>();
         this.accounts.add(userAccount);
-
-        bank.createBankAccount();
     }
 
     public void displayOptions() {
@@ -37,21 +35,23 @@ public class MainMenu {
 
         System.out.println("5. Create a new account");
 
-        System.out.println("6. Transfer money to another customer");
+        System.out.println("6. Rename an account");
 
-        System.out.println("7. Exit the app");
+        System.out.println("7. Transfer money to another customer");
 
-        System.out.println("8. Freeze an account");
+        System.out.println("8. Exit the app");
 
-        System.out.println("9. Unfreeze an account");
+        System.out.println("9. Freeze an account");
 
-        System.out.println("10. Take out a loan");
+        System.out.println("10. Unfreeze an account");
 
-        System.out.println("11. Pay back a loan");
+        System.out.println("11. Take out a loan");
 
-        System.out.println("12. View loan balance");
+        System.out.println("12. Pay back a loan");
 
-        System.out.println("13. Close an account");
+        System.out.println("13. View loan balance");
+
+        System.out.println("14. Close an account");
 
     }
 
@@ -82,26 +82,29 @@ public class MainMenu {
                 performCreateNewAccount();
                 break;
             case 6:
-                performTransfer();
+                performRenameAccount();
                 break;
             case 7:
+                performTransfer();
                 break;
             case 8:
-                performFreezeAccount();
                 break;
             case 9:
-                performUnfreezeAccount();
+                performFreezeAccount();
                 break;
             case 10:
-                performLoan();
+                performUnfreezeAccount();
                 break;
             case 11:
-                performPayBackLoan();
+                performLoan();
                 break;
             case 12:
-                performViewLoanBalance();
+                performPayBackLoan();
                 break;
             case 13:
+                performViewLoanBalance();
+                break;
+            case 14:
                 performCloseAccount();
                 break;
         }
@@ -178,7 +181,6 @@ public class MainMenu {
 
         createAccount();
         BankAccount newAccount = accounts.get(accounts.size() - 1);
-        newAccount.setAccountID(this.bank.makeAccountID());
 
         if (choice == 1) {
             newAccount.setAccountType("Checking");
@@ -191,6 +193,20 @@ public class MainMenu {
         nameAccount(newAccount);
 
         System.out.println("Your new " + newAccount.getAccountType() + " has been created: '" + newAccount.getAccountName() + "' Thank you for creating an account with us!");
+    }
+
+    public void performRenameAccount(){
+        if (getNumOfAccounts() == 0) {
+            System.out.println("You do not currently have any accounts with us.");
+            return;
+        }
+
+        BankAccount accountSelected = selectAccount("rename");
+        
+        System.out.println("Current name: " + accountSelected.getAccountName());
+        nameAccount(accountSelected);
+        System.out.println("Changed name: " + accountSelected.getAccountName());
+
     }
 
     public int askAccountType() {
@@ -429,7 +445,7 @@ public class MainMenu {
         System.out.println("Which account would you like to " + action + "?");
         for (int i = 0; i < getNumOfAccounts(); i++) {
             BankAccount currentAccount = accounts.get(i);
-            System.out.println((i + 1) + ") Account " + currentAccount.getAccountID());
+            System.out.println((i + 1) + ") Account " + currentAccount.getAccountID() + " (" + currentAccount.getAccountName() + ")");
         }
         int choice = keyboardInput.nextInt();
 
