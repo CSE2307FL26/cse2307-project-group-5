@@ -7,7 +7,7 @@ import java.util.Scanner;
 public class MainMenu {
 
     private static final int EXIT_SELECTION = 7;
-    private static final int MAX_SELECTION = 13;
+    private static final int MAX_SELECTION = 14;
 
     private BankAccount userAccount;
     private ArrayList<BankAccount> accounts;
