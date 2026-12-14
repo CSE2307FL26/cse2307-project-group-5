@@ -16,6 +16,8 @@ public class BankAccount {
     private static double overdraftFee = 35.0;
     private String accountType = "Checking";
     private String accountName = "My Account";
+    private double balanceThreshold;
+    private boolean thresholdEnabled = false;
 
     public BankAccount() {
         this(100000);
@@ -140,6 +142,17 @@ public class BankAccount {
         this.loanBalance -= amount;
     }
 
+    public void setBalanceThreshold(double threshold) {
+        this.checkIfAccountOpen();
+
+        if (threshold < 0 || !Double.isFinite(threshold)) {
+            throw new IllegalArgumentException("Invalid balance threshold");
+        }
+
+        this.balanceThreshold = threshold;
+        this.thresholdEnabled = true;
+    }
+
     public void freezeAccount() {
         this.requireNotFrozen();
         this.checkIfAccountOpen();
@@ -158,6 +171,12 @@ public class BankAccount {
 
     public boolean isOverdraft(double amount) {
         return amount > this.balance;
+    }
+
+    public boolean shouldWarnLowBalance(double previousBalance) {
+        return this.thresholdEnabled
+            && previousBalance >= this.balanceThreshold
+            && this.balance < this.balanceThreshold;
     }
 
     public int getAccountID() {
@@ -211,6 +230,10 @@ public class BankAccount {
         this.accountName = accountName;
     }
 
+    public double getBalanceThreshold() {
+        return this.balanceThreshold; 
+    }
+
     private void checkIfAccountOpen() {
         if (!this.isOpen) {
             throw new IllegalStateException("Account is closed");
@@ -237,5 +260,7 @@ public class BankAccount {
         this.balance -= overdraftFee;
         transactionHistory.add("Overdraft Fee: $" + overdraftFee);
     }
+
+
 
 }
