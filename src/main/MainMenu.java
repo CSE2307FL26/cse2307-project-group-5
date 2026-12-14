@@ -6,8 +6,8 @@ import java.util.Scanner;
 
 public class MainMenu {
 
-    private static final int EXIT_SELECTION = 14;
-    private static final int MAX_SELECTION = 14;
+    private static final int EXIT_SELECTION = 15;
+    private static final int MAX_SELECTION = 15;
 
     private BankAccount userAccount;
     private ArrayList<BankAccount> accounts;
@@ -51,7 +51,9 @@ public class MainMenu {
 
         System.out.println("13. Close an account");
 
-        System.out.println("14. Exit the app");
+        System.out.println("14. Set a low balance threshold");
+
+        System.out.println("15. Exit the app");
 
     }
 
@@ -105,7 +107,10 @@ public class MainMenu {
             case 13:
                 performCloseAccount();
                 break;
-            case 14:
+            case 14: 
+                performSetBalanceThreshold();
+                break;
+            case 15:
                 break;
         }
     }
@@ -138,17 +143,14 @@ public class MainMenu {
             return;
         }
 
+        double previousBalance = accountSelected.getBalance();
         boolean overdraft = accountSelected.isOverdraft(withdrawalAmount);
         if (!accountSelected.withdraw(withdrawalAmount)) {
             displayWithdrawalFailure(accountSelected);
             return;
         }
-
-        System.out.println("Withdrawal successful! ");
-        if (overdraft) {
-            System.out.println("An overdraft fee of $" + accountSelected.getOverdraftFee() + " has been charged.");
-        }
-        System.out.println("New balance is: $" + accountSelected.getBalance());
+        displayWithdrawalSuccess(accountSelected, overdraft);
+        displayBalanceWarning(accountSelected, previousBalance);
     }
 
     public void performViewAccountBalances() {
@@ -203,6 +205,22 @@ public class MainMenu {
         nameAccount(accountSelected);
         System.out.println("Changed name: " + accountSelected.getAccountName());
 
+    }
+
+    public void performSetBalanceThreshold() {
+        BankAccount accountSelected = selectAccount("set a balance threshold for");
+        if (!canUseAccount(accountSelected, "Setting a balance threshold")) {
+            return;
+        }
+        System.out.print("Enter your desired balance threshold: $");
+        double threshold = keyboardInput.nextDouble();
+
+        if (threshold < 0 || !Double.isFinite(threshold)) {
+            System.out.println("Please enter a valid non-negative threshold.");
+            return; 
+        }
+        accountSelected.setBalanceThreshold(threshold);
+        System.out.println("Balance threshold set to $" + threshold);
     }
 
     public int askAccountType() {
@@ -278,8 +296,10 @@ public class MainMenu {
             return;
         }
 
+        double previousBalance = userAccount.getBalance();
         userAccount.transfer(recipientAccount, transferAmount);
         System.out.println("Transfer was successful! Your new balance is: $" + userAccount.getBalance());
+        displayBalanceWarning(userAccount, previousBalance); 
     }
 
     public void performFreezeAccount() {
@@ -348,10 +368,10 @@ public class MainMenu {
             return;
         }
 
+        double previousBalance = accountSelected.getBalance();
         accountSelected.payBackLoan(payment);
-        System.out.println("Payment successful!");
-        System.out.println("Your balance is: $" + accountSelected.getBalance());
-        System.out.println("Remaining loan balance: $" + accountSelected.getLoanBalance());
+        displayLoanPaymentSuccess(accountSelected);
+        displayBalanceWarning(accountSelected, previousBalance); 
     }
 
     public void performViewLoanBalance() {
@@ -469,6 +489,26 @@ public class MainMenu {
         System.out.println("Withdrawal failed! ");
         System.out.println("Daily withdrawal limit has been reached or exceeded! ");
         System.out.println("Daily limit remaining: $" + account.getRemainingDailyLimit());
+    }
+
+    private void displayWithdrawalSuccess(BankAccount account, boolean overdraft) {
+        System.out.println("Withdrawal successful!"); 
+        if (overdraft) {
+            System.out.println("An overdraft fee of $" + account.getOverdraftFee() + " has been charged.");
+        }
+        System.out.println("New balance is: $" + account.getBalance());
+    }
+
+    private void displayBalanceWarning(BankAccount account, double previousBalance) {
+        if (account.shouldWarnLowBalance(previousBalance)) {
+            System.out.println("Warning! Your balance has fallen below your threshold of $" + account.getBalanceThreshold());
+        }
+    }
+
+    private void displayLoanPaymentSuccess(BankAccount account) {
+        System.out.println("Payment successful!");
+        System.out.println("Your balance is: $" + account.getBalance());
+        System.out.println("Remaining loan balance: $" + account.getLoanBalance());
     }
 
     public static void main(String[] args) {

@@ -929,4 +929,49 @@ public class BankAccountTest {
         assertEquals("Transfer from Account 100001: $40.0", targetHistory.get(0));
     }
 
+    @Test
+    public void testSetBalanceThreshold() {
+        BankAccount testAccount = new BankAccount();
+
+        testAccount.setBalanceThreshold(100.0);
+
+        assertEquals(100.0, testAccount.getBalanceThreshold(), 0.01);
+    }
+
+    @Test 
+    public void testUpdateBalanceThreshold() {
+        BankAccount testAccount = new BankAccount();
+        
+        testAccount.setBalanceThreshold(100.0);
+        testAccount.setBalanceThreshold(200.0);
+
+        assertEquals(200.0, testAccount.getBalanceThreshold(), 0.01);
+    }
+
+    @Test
+    public void testInvalidBalanceThreshold() {
+        BankAccount testAccount = new BankAccount(); 
+        
+        try {
+            testAccount.setBalanceThreshold(-100.0);
+            fail();
+        } catch (IllegalArgumentException e) {
+            //do nothing, test passes
+        }
+    }
+
+    @Test
+    public void testLowBalanceWarning() {
+        BankAccount testAccount = new BankAccount();
+        
+        testAccount.deposit(500);
+        testAccount.setBalanceThreshold(100);
+
+        double previousBalance = testAccount.getBalance();
+        assertTrue(testAccount.withdraw(450));
+
+        assertEquals(50, testAccount.getBalance(), 0.01);
+        assertTrue(testAccount.shouldWarnLowBalance(previousBalance));
+    }
+
 }
