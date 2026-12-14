@@ -6,7 +6,7 @@ import java.util.Scanner;
 
 public class MainMenu {
 
-    private static final int EXIT_SELECTION = 8;
+    private static final int EXIT_SELECTION = 14;
     private static final int MAX_SELECTION = 14;
 
     private BankAccount userAccount;
@@ -39,19 +39,19 @@ public class MainMenu {
 
         System.out.println("7. Transfer money to another customer");
 
-        System.out.println("8. Exit the app");
+        System.out.println("8. Freeze an account");
 
-        System.out.println("9. Freeze an account");
+        System.out.println("9. Unfreeze an account");
 
-        System.out.println("10. Unfreeze an account");
+        System.out.println("10. Take out a loan");
 
-        System.out.println("11. Take out a loan");
+        System.out.println("11. Pay back a loan");
 
-        System.out.println("12. Pay back a loan");
+        System.out.println("12. View loan balance");
 
-        System.out.println("13. View loan balance");
+        System.out.println("13. Close an account");
 
-        System.out.println("14. Close an account");
+        System.out.println("14. Exit the app");
 
     }
 
@@ -88,24 +88,24 @@ public class MainMenu {
                 performTransfer();
                 break;
             case 8:
-                break;
-            case 9:
                 performFreezeAccount();
                 break;
-            case 10:
+            case 9:
                 performUnfreezeAccount();
                 break;
-            case 11:
+            case 10:
                 performLoan();
                 break;
-            case 12:
+            case 11:
                 performPayBackLoan();
                 break;
-            case 13:
+            case 12:
                 performViewLoanBalance();
                 break;
-            case 14:
+            case 13:
                 performCloseAccount();
+                break;
+            case 14:
                 break;
         }
     }
