@@ -3,6 +3,7 @@ package main;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Scanner;
+import java.time.YearMonth;
 
 public class MainMenu {
 
@@ -240,6 +241,7 @@ public class MainMenu {
     public void run() {
         int selection = -1;
         while (selection != EXIT_SELECTION) {
+            checkMonthlyInterest();
             displayOptions();
             selection = getUserSelection(MAX_SELECTION);
             processInput(selection);
@@ -509,6 +511,20 @@ public class MainMenu {
         System.out.println("Payment successful!");
         System.out.println("Your balance is: $" + account.getBalance());
         System.out.println("Remaining loan balance: $" + account.getLoanBalance());
+    }
+
+    private void checkMonthlyInterest(){
+        for (int i = 0; i < accounts.size(); i++) {
+            BankAccount account = accounts.get(i);
+            double interest = account.applyMonthlyInterest(YearMonth.now());
+            displayInterestEarned(account, interest);
+        }
+    }
+
+    private void displayInterestEarned(BankAccount account, double interest) {
+        if (interest > 0) {
+            System.out.println("Monthly interest earned for " + account.getAccountName() + ": $" + interest);
+        }
     }
 
     public static void main(String[] args) {

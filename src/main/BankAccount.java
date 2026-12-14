@@ -2,6 +2,7 @@ package main;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.time.YearMonth;
 
 public class BankAccount {
 
@@ -18,6 +19,8 @@ public class BankAccount {
     private String accountName = "My Account";
     private double balanceThreshold;
     private boolean thresholdEnabled = false;
+    private static final double monthlyInterestRate = 0.0025;
+    private YearMonth lastInterestMonth = YearMonth.now();
 
     public BankAccount() {
         this(100000);
@@ -177,6 +180,24 @@ public class BankAccount {
         return this.thresholdEnabled
             && previousBalance >= this.balanceThreshold
             && this.balance < this.balanceThreshold;
+    }
+
+    public double applyMonthlyInterest(YearMonth currentMonth) {
+        if (!this.isOpen || !this.accountType.equals("Savings")) {
+            return 0;
+        }
+        if (!currentMonth.isAfter(this.lastInterestMonth) || this.balance <= 0) {
+            return 0;
+        }
+
+        double interest = this.balance * monthlyInterestRate;
+        interest = Math.round(interest * 100) / 100.0;
+
+        this.balance += interest;
+        this.lastInterestMonth = currentMonth;
+        transactionHistory.add("Monthly Interest: $" + interest);
+
+        return interest; 
     }
 
     public int getAccountID() {
