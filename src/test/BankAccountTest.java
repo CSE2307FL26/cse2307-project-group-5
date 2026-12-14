@@ -2,18 +2,16 @@ package test;
 
 import main.BankAccount;
 import main.MainMenu;
-import main.Bank;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertSame;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.time.YearMonth;
 
 import org.junit.jupiter.api.Test;
 
@@ -860,60 +858,9 @@ public class BankAccountTest {
     }
 
     @Test
-    public void testUniqueAccountIDs() {
-        Bank bank = new Bank();
-
-        BankAccount firstAccount = bank.createBankAccount();
-        BankAccount secondAccount = bank.createBankAccount();
-        BankAccount thirdAccount = bank.createBankAccount();
-
-        assertEquals(0, firstAccount.getAccountID());
-        assertEquals(1, secondAccount.getAccountID());
-        assertEquals(2, thirdAccount.getAccountID());
-    }
-
-    @Test
-    public void testFindAccount() {
-        Bank bank = new Bank();
-
-        BankAccount firstAccount = bank.createBankAccount();
-        BankAccount secondAccount = bank.createBankAccount();
-
-        assertSame(firstAccount, bank.findAccount(0));
-        assertSame(secondAccount, bank.findAccount(1));
-    }
-
-    @Test
-    public void testFindNonexistentAccount() {
-        Bank bank = new Bank();
-
-        bank.createBankAccount();
-
-        assertNull(bank.findAccount(1));
-    }
-
-    @Test
-    public void testTransferToCustomerAccount() {
-        Bank bank = new Bank();
-
-        BankAccount startingAccount = bank.createBankAccount();
-        BankAccount targetAccount = bank.createBankAccount();
-
-        startingAccount.deposit(100);
-
-        BankAccount recipientAccount = bank.findAccount(targetAccount.getAccountID());
-        startingAccount.transfer(recipientAccount, 40);
-
-        assertEquals(60, startingAccount.getBalance(), 0.01);
-        assertEquals(40, targetAccount.getBalance(), 0.01);
-    }
-
-    @Test
     public void testTransferTransactionHistory() {
-        Bank bank = new Bank();
-
-        BankAccount startingAccount = bank.createBankAccount();
-        BankAccount targetAccount = bank.createBankAccount();
+        BankAccount startingAccount = new BankAccount(100001);
+        BankAccount targetAccount = new BankAccount(100002);
 
         startingAccount.deposit(100);
         startingAccount.transfer(targetAccount, 40);
@@ -972,6 +919,91 @@ public class BankAccountTest {
 
         assertEquals(50, testAccount.getBalance(), 0.01);
         assertTrue(testAccount.shouldWarnLowBalance(previousBalance));
+    }
+
+    @Test
+    public void testMonthlySavingsInterest() {
+        BankAccount testAccount = new BankAccount();
+
+        testAccount.setAccountType("Savings");
+        testAccount.deposit(1000);
+
+        testAccount.applyMonthlyInterest(YearMonth.now().plusMonths(1)); 
+        assertEquals(1002.50, testAccount.getBalance(), 0.01);
+    }
+
+    @Test 
+    public void testNoInterestForCheckingAccount() {
+        BankAccount testAccount = new BankAccount();
+
+        testAccount.setAccountType("Checking");
+        testAccount.deposit(1000);
+
+        testAccount.applyMonthlyInterest(YearMonth.now().plusMonths(1));
+        assertEquals(1000, testAccount.getBalance(), 0.01); 
+    }
+
+    @Test
+    public void testInterstAppliedOncePerMonth() {
+        BankAccount testAccount = new BankAccount();
+
+        testAccount.setAccountType("Savings");
+        testAccount.deposit(1000);
+
+        YearMonth nextMonth = YearMonth.now().plusMonths(1);
+
+        testAccount.applyMonthlyInterest(nextMonth);
+        testAccount.applyMonthlyInterest(nextMonth);
+
+        assertEquals(1002.50, testAccount.getBalance(), 0.01);
+    }
+
+    @Test
+    public void testNoInterestinCreationMonth() {
+        BankAccount testAccount = new BankAccount();
+
+        testAccount.setAccountType("Savings");
+        testAccount.deposit(1000);
+
+        testAccount.applyMonthlyInterest(YearMonth.now());
+
+        assertEquals(1000, testAccount.getBalance(), 0.01);
+    }
+
+    @Test
+    public void testNoInterestOnEmptyAccount() {
+        BankAccount testAccount = new BankAccount();
+
+        testAccount.setAccountType("Savings");
+        testAccount.applyMonthlyInterest(YearMonth.now().plusMonths(1));
+
+        assertEquals(0, testAccount.getBalance(), 0.01);
+    }
+
+    @Test 
+    public void testNoInterestOnClosedAccount() {
+        BankAccount testAccount = new BankAccount();
+
+        testAccount.setAccountType("Savings");
+        testAccount.deposit(1000);
+        testAccount.closeAccount();
+
+        assertEquals(0, testAccount.applyMonthlyInterest(YearMonth.now().plusMonths(1)), 0.01);        
+        assertFalse(testAccount.isAccountOpen());
+    }
+
+    @Test
+    public void testInterestTransactionHistory() {
+        BankAccount testAccount = new BankAccount();
+
+        testAccount.setAccountType("Savings");
+        testAccount.deposit(1000);
+        testAccount.applyMonthlyInterest(YearMonth.now().plusMonths(1));
+
+        List<String> history = testAccount.getTransactionHistory();
+
+        assertEquals(2, history.size());
+        assertEquals("Monthly Interest: $2.5", history.get(1));
     }
 
 }

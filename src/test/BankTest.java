@@ -31,6 +31,19 @@ public class BankTest {
     }
 
     @Test
+    public void testUniqueAccountIDs() {
+        Bank bank = new Bank();
+
+        BankAccount firstAccount = bank.createBankAccount();
+        BankAccount secondAccount = bank.createBankAccount();
+        BankAccount thirdAccount = bank.createBankAccount();
+
+        assertEquals(100001, firstAccount.getAccountID());
+        assertEquals(100002, secondAccount.getAccountID());
+        assertEquals(100003, thirdAccount.getAccountID());
+    }
+
+    @Test
     public void testCreateBankAccount(){
         Bank testBank = new Bank();
 
@@ -50,11 +63,27 @@ public class BankTest {
     }
 
     @Test
-    public void testAcountNotFound(){
+    public void testAccountNotFound(){
         Bank testBank = new Bank();
 
         testBank.createBankAccount();
 
         assertNull(testBank.findAccount(999));
+    }
+
+    @Test
+    public void testTransferToCustomerAccount() {
+        Bank bank = new Bank();
+
+        BankAccount startingAccount = bank.createBankAccount();
+        BankAccount targetAccount = bank.createBankAccount();
+
+        startingAccount.deposit(100);
+
+        BankAccount recipientAccount = bank.findAccount(targetAccount.getAccountID());
+        startingAccount.transfer(recipientAccount, 40);
+
+        assertEquals(60, startingAccount.getBalance(), 0.01);
+        assertEquals(40, targetAccount.getBalance(), 0.01);
     }
 }
