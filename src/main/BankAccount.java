@@ -2,6 +2,7 @@ package main;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.time.YearMonth;
 
 public class BankAccount {
 
@@ -16,6 +17,10 @@ public class BankAccount {
     private static double overdraftFee = 35.0;
     private String accountType = "Checking";
     private String accountName = "My Account";
+    private double balanceThreshold;
+    private boolean thresholdEnabled = false;
+    private static final double monthlyInterestRate = 0.0025;
+    private YearMonth lastInterestMonth = YearMonth.now();
 
     public BankAccount() {
         this(100000);
@@ -140,6 +145,17 @@ public class BankAccount {
         this.loanBalance -= amount;
     }
 
+    public void setBalanceThreshold(double threshold) {
+        this.checkIfAccountOpen();
+
+        if (threshold < 0 || !Double.isFinite(threshold)) {
+            throw new IllegalArgumentException("Invalid balance threshold");
+        }
+
+        this.balanceThreshold = threshold;
+        this.thresholdEnabled = true;
+    }
+
     public void freezeAccount() {
         this.requireNotFrozen();
         this.checkIfAccountOpen();
@@ -158,6 +174,30 @@ public class BankAccount {
 
     public boolean isOverdraft(double amount) {
         return amount > this.balance;
+    }
+
+    public boolean shouldWarnLowBalance(double previousBalance) {
+        return this.thresholdEnabled
+            && previousBalance >= this.balanceThreshold
+            && this.balance < this.balanceThreshold;
+    }
+
+    public double applyMonthlyInterest(YearMonth currentMonth) {
+        if (!this.isOpen || !this.accountType.equals("Savings")) {
+            return 0;
+        }
+        if (!currentMonth.isAfter(this.lastInterestMonth) || this.balance <= 0) {
+            return 0;
+        }
+
+        double interest = this.balance * monthlyInterestRate;
+        interest = Math.round(interest * 100) / 100.0;
+
+        this.balance += interest;
+        this.lastInterestMonth = currentMonth;
+        transactionHistory.add("Monthly Interest: $" + interest);
+
+        return interest; 
     }
 
     public int getAccountID() {
@@ -211,6 +251,10 @@ public class BankAccount {
         this.accountName = accountName;
     }
 
+    public double getBalanceThreshold() {
+        return this.balanceThreshold; 
+    }
+
     private void checkIfAccountOpen() {
         if (!this.isOpen) {
             throw new IllegalStateException("Account is closed");
@@ -237,5 +281,7 @@ public class BankAccount {
         this.balance -= overdraftFee;
         transactionHistory.add("Overdraft Fee: $" + overdraftFee);
     }
+
+
 
 }
